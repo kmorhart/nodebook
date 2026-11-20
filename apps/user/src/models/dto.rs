@@ -46,6 +46,11 @@ pub struct UpdateUserInternalRequest {
     pub username: String,
 }
 
+#[derive(Debug, Clone, Deserialize, Validate)]
+pub struct GetUserRequest {
+    pub username: String,
+}
+
 #[skip_serializing_none]
 #[derive(Serialize, Deserialize)]
 pub struct ApiResponse<T: Serialize> {

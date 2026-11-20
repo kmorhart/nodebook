@@ -1,9 +1,9 @@
 use crate::errors::AppError;
-use crate::models::db::{UserData, UserProfile};
-use crate::models::domain::{UserRegistration};
+use crate::models::db::{UserData, UserProfile, UserUuid};
+use crate::models::domain::{UserProfilePrivate, UserProfilePublic, UserRegistration};
 use crate::models::dto::{CreateUserInternalRequest, UpdateUserInternalRequest};
 use crate::repositories::user_data::create_user_data;
-use crate::repositories::user_profile::{create_user_profile, update_user_profile};
+use crate::repositories::user_profile::{create_user_profile, get_user_profile, get_user_profile_by_uuid, update_user_profile};
 
 use sqlx::PgPool;
 
@@ -45,5 +45,30 @@ impl UserService {
         tx.commit().await
             .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
         Ok(profile)
+    }
+
+    pub async fn get(postgres_pool: PgPool, username: &str) -> Result<UserProfilePublic, AppError> {
+        let mut tx = postgres_pool.begin().await
+            .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+
+        let profile: UserProfile = get_user_profile(&mut *tx, username)
+            .await?;
+
+        tx.commit().await
+            .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+        Ok(profile.into())
+    }
+
+    pub async fn me(postgres_pool: PgPool, user_uuid: UserUuid) -> Result<UserProfilePrivate, AppError> {
+        let mut tx = postgres_pool.begin().await
+            .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+
+        let profile: UserProfile = get_user_profile_by_uuid(&mut *tx, &user_uuid)
+            .await?;
+
+        tx.commit().await
+            .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+
+        Ok(profile.into())
     }
 }

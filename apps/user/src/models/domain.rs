@@ -1,4 +1,4 @@
-use crate::models::db::{ UserUuid }; 
+use crate::models::db::{ UserProfile, UserUuid }; 
 use serde::{ Serialize, Deserialize };
 
 
@@ -9,12 +9,44 @@ pub struct UserRegistration {
     pub username: String,
 }
 
+// User-facing structs
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UserProfilePrivate {
+    pub user_uuid: UserUuid,
+    pub username: String,
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub bio: Option<String>,
+}
 
-// #[derive(Debug, Clone, Serialize, Deserialize)]
-// pub struct UserProfilePublic {
-//     pub uuid: UserUuid,
-//     pub username: String,
-//     pub first_name: Option<String>,
-//     pub last_name: Option<String>,
-//     pub bio: Option<String>,
-// }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UserProfilePublic {
+    pub username: String,
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub bio: Option<String>,
+}
+
+// Implementations for converting internal structs to public-facing structs
+impl From<UserProfile> for UserProfilePrivate {
+    fn from(internal: UserProfile) -> Self {
+        Self {
+            user_uuid: internal.user_uuid,
+            username: internal.username,
+            first_name: internal.first_name,
+            last_name: internal.last_name,
+            bio: internal.bio,
+        }
+    }
+}
+
+impl From<UserProfile> for UserProfilePublic {
+    fn from(internal: UserProfile) -> Self {
+        Self {
+            username: internal.username,
+            first_name: internal.first_name,
+            last_name: internal.last_name,
+            bio: internal.bio,
+        }
+    }
+}

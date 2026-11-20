@@ -3,8 +3,8 @@ CREATE TABLE IF NOT EXISTS user_profile (
     user_uuid UUID NOT NULL,
 
     username VARCHAR(32) NOT NULL UNIQUE,
-    firstname VARCHAR(32) DEFAULT 'Nodebook',
-    lastname VARCHAR(32) DEFAULT 'User',
+    first_name VARCHAR(32) DEFAULT 'Nodebook',
+    last_name VARCHAR(32) DEFAULT 'User',
     bio VARCHAR(500) DEFAULT 'User has not set a bio yet.'
 );
 
