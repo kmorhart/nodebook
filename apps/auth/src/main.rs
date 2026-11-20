@@ -1,4 +1,5 @@
 mod routes;
+mod internal;
 mod models;
 mod services;
 mod repositories;
@@ -19,6 +20,7 @@ use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 
+use crate::internal::authenticate_internal_handler;
 use crate::middleware::auth_middleware;
 use crate::routes::{ health_handler, login_handler, logout_handler, me_handler, refresh_handler, register_handler, root, session_handler, verify_handler };
 
@@ -55,6 +57,7 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
 
+    // for testing purposes when no fqdn
     let frontend_origin = "http://localhost:7004"
         .parse::<http::HeaderValue>()
         .unwrap();
@@ -82,9 +85,9 @@ async fn main() {
         .with_state(app_state.clone());
 
     let internal = Router::new()
-        .route("/internal/authenticate", post(|| async { "success" }))
+        .route("/internal/authenticate", post(authenticate_internal_handler))
         .layer(from_fn_with_state(app_state.clone(), auth_middleware))
-        .with_state(app_state.clone());
+        .with_state(app_state);
 
     let public_listener: TcpListener = TcpListener::bind("0.0.0.0:7005").await.unwrap();
     let internal_listener: TcpListener = TcpListener::bind("0.0.0.0:8005").await.unwrap();

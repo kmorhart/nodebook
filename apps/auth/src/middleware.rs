@@ -22,6 +22,10 @@ pub async fn auth_middleware(
         return Ok(next.run(request).await);
     }
 
+    if jar.iter().next().is_none() {
+        return Err((StatusCode::UNAUTHORIZED, Json(ApiResponse::err(&AppError::Unauthorized("auth.token_missing", None)))));
+    }
+
     let access_token = jar
         .get("access_token")
         .map(|c| c.value().to_string())
