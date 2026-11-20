@@ -50,11 +50,10 @@ pub async fn register_handler(
                 .json(&object)
                 .send()
                 .await
+                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not create user profile", Some(e.to_string()))))))?
+                .error_for_status()
                 .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not create user profile", Some(e.to_string()))))))?;
-
-            res.error_for_status()
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not create user profile", Some(e.to_string()))))))?;
-
+            
             let updated_jar = create_cookies(jar, data.token_pair).await;
             
             Ok((updated_jar, (StatusCode::CREATED, Json(ApiResponse::ok("User registered successfully".to_string(), data.user)))))
