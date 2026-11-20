@@ -23,8 +23,8 @@ pub struct UserProfile {
     pub user_uuid: UserUuid,
 
     pub username: String,
-    pub firstname: Option<String>,
-    pub lastname: Option<String>,
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
     pub bio: Option<String>,
 }
 

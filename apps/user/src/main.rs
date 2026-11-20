@@ -4,20 +4,23 @@ mod models;
 mod services;
 mod errors;
 mod repositories;
+mod util;
+mod middleware;
 
 use std::env;
 use std::time::Duration;
 use axum::http::{Method, header};
-// use axum::middleware::from_fn_with_state;
-use reqwest::Client;
+use axum::middleware::from_fn_with_state;
+use reqwest::{Client};
 use sqlx::postgres::PgPoolOptions;
 use axum::{Router, http};
-use axum::routing::{ post };
+use axum::routing::{post, get};
 use sqlx::PgPool;
 use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
-// use crate::routes::{get_handler, health_handler, me_handler, root};
+use crate::middleware::user_middleware;
+use crate::routes::{health_handler, me_handler, root, search_handler};
 use crate::internal::{create_user_internal_handler, update_user_internal_handler};
 
 #[derive(Clone)]
@@ -63,20 +66,19 @@ async fn main() {
         .allow_credentials(true);
 
 
-    let public = Router::new();
-    //     .route("/", get(root))
-    //     .route("/health", get(health_handler))
-    //     .route("/get", get(get_handler))
+    let public = Router::new()
+        .route("/", get(root))
+        .route("/health", get(health_handler))
+        .route("/search", post(search_handler))
+        .route("/me", get(me_handler))
     //     .route("/settings", get(settings_get_handler).post(settings_post_handler))
-    //     .route("/me", get(me_handler))
-    //     .layer(from_fn_with_state(app_state.clone(), user_middleware))
-    //     .layer(cors)
-    //     .with_state(app_state);
+        .layer(from_fn_with_state(app_state.clone(), user_middleware))
+        .layer(cors.clone())
+        .with_state(app_state.clone());
 
     let internal = Router::new()
         .route("/internal/create_user", post(create_user_internal_handler))
         .route("/internal/update_user", post(update_user_internal_handler))
-        .layer(cors)
         .with_state(app_state);
 
 
