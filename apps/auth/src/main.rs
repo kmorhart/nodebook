@@ -74,7 +74,7 @@ async fn main() {
         .route("/", get(root))
         .route("/health", get(health_handler))
         .route("/register", post(register_handler))
-        .route("/verify/{*token}", post(verify_handler))
+        .route("/verify/{uuid}", post(verify_handler))
         .route("/login", post(login_handler))
         .route("/logout", post(logout_handler))
         .route("/refresh", post(refresh_handler))

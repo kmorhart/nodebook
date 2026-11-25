@@ -63,10 +63,10 @@ pub async fn register_handler(
 }
 
 pub async fn verify_handler(
-    Path(token): Path<String>,
+    Path(uuid): Path<String>,
     State(app_state): State<AppState>,
 ) -> Result<(StatusCode, Json<ApiResponse<UserPublic>>), (StatusCode, Json<ApiResponse<()>>)> {
-    match AuthService::verify(app_state.db, app_state.cache, token).await {
+    match AuthService::verify(app_state.db, app_state.cache, uuid).await {
         Ok(user) => Ok((StatusCode::OK, Json(ApiResponse::ok("User verified successfully".to_string(), user)))),
         Err(app_error) => Err((app_error.status(), Json(ApiResponse::err(&app_error)))),
     }
