@@ -9,7 +9,7 @@ use reqwest::header::{COOKIE, SET_COOKIE};
 use crate::{AppState, errors::AppError, models::{db::UserUuid, dto::ApiResponse}, util::cookies::parse_cookies};
 
 
-const PUBLIC_ROUTES: &[&str] = &[];
+const PUBLIC_ROUTES: &[&str] = &["/", "/health"];
 
 pub async fn user_middleware(
     State(app_state): State<AppState>,
@@ -50,7 +50,6 @@ pub async fn user_middleware(
             .await
             .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not parse user UUID", Some(e.to_string()))))))?;
 
-        println!("User UUID from auth service: {:?}", body.data.unwrap());
         request.extensions_mut().insert(body.data.unwrap());
 
         let response = next.run(request).await;

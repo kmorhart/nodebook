@@ -1,5 +1,6 @@
 use crate::models::db::{ UserProfile, UserUuid }; 
 use serde::{ Serialize, Deserialize };
+use uuid::Uuid;
 
 
 // Internal structs for actions describing user intent
@@ -7,6 +8,12 @@ use serde::{ Serialize, Deserialize };
 pub struct UserRegistration {
     pub uuid: UserUuid,
     pub username: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceClaim {
+    pub ref_uuid: Uuid,
+    pub user_uuid: UserUuid,
 }
 
 // User-facing structs

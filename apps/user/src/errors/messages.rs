@@ -12,10 +12,10 @@ pub static ERROR_MESSAGES: LazyLock<HashMap<&'static str, &'static str>> = LazyL
     m.insert("auth.unauthorized", "Unauthorized");
     m.insert("auth.lockout", "Please try again later.");
 
-    // user
-    m.insert("user.email_taken", "Email already in use");
-    m.insert("user.username_taken", "Username already in use");
-    m.insert("user.not_found", "User not found");
+    // workspace
+    m.insert("workspace.unauthorized", "You do not have permission to access this workspace");
+    m.insert("workspace.invalid_uuid", "Invalid workspace UUID");
+    m.insert("workspace.not_found", "Workspace not found");
 
     // db
     m.insert("db.connection_failed", "Service unavailable");
