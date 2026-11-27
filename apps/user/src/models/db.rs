@@ -1,8 +1,9 @@
 use std::{ops::Deref};
 
-use sqlx::{FromRow, types::Json};
+use sqlx::{Encode, FromRow, types::Json};
 use serde::{ Serialize, Deserialize };
 use uuid::Uuid;
+use validator::Validate;
 
 
 #[derive(sqlx::Type, Debug, Clone, Copy, Serialize, Deserialize)]
@@ -19,7 +20,6 @@ impl Deref for UserUuid {
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct UserProfile {
-    pub ref_uuid: Uuid,
     pub user_uuid: UserUuid,
 
     pub username: String,
@@ -28,7 +28,7 @@ pub struct UserProfile {
     pub bio: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Validate, Serialize, Deserialize, FromRow, Encode)]
 pub struct UserSettings {
     pub dark_mode: bool,
 }
@@ -41,9 +41,21 @@ pub struct UserWorkspaces {
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct UserData {
-    pub ref_uuid: Uuid,
     pub user_uuid: UserUuid,
 
     pub settings: Json<UserSettings>,
     pub workspaces: Json<UserWorkspaces>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, Validate)]
+pub struct Workspace {
+    pub ref_uuid: Uuid,
+    pub visible: bool,
+
+    pub title: String,
+    pub description: String,
+    pub owner: UserUuid,
+
+    pub config: Json<serde_json::Value>,
+    pub data: Json<serde_json::Value>,
 }

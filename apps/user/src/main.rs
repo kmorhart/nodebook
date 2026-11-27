@@ -20,7 +20,7 @@ use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use crate::middleware::user_middleware;
-use crate::routes::{health_handler, me_handler, root, search_handler};
+use crate::routes::{create_workspace_handler, get_workspace_handler, health_handler, me_handler, root, search_handler, settings_get_handler, settings_post_handler, update_workspace_handler};
 use crate::internal::{create_user_internal_handler, update_user_internal_handler};
 
 #[derive(Clone)]
@@ -54,7 +54,7 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
 
-    let frontend_origin = "http://localhost:7004"
+    let frontend_origin = "http://localhost:7008"
         .parse::<http::HeaderValue>()
         .unwrap();
 
@@ -71,7 +71,9 @@ async fn main() {
         .route("/health", get(health_handler))
         .route("/search", post(search_handler))
         .route("/me", get(me_handler))
-    //     .route("/settings", get(settings_get_handler).post(settings_post_handler))
+        .route("/settings", get(settings_get_handler).post(settings_post_handler))
+        .route("/workspace/new", get(create_workspace_handler))
+        .route("/workspace/{uuid}", get(get_workspace_handler).post(update_workspace_handler))
         .layer(from_fn_with_state(app_state.clone(), user_middleware))
         .layer(cors.clone())
         .with_state(app_state.clone());
