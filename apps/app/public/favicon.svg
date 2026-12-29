@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="navbar-logo" viewBox="3.8 2.9 231.4 247.3"><path d="m68 250 103-145h1v145h63V3h-63L68 149V3H4v247z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 298 245">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg {
+        filter: invert(1);
+      }
+    }
+  </style>
+  <path d="M 35.8 206.4 L 110.5 76.6 L 185.2 179.8 L 259.9 49.9" fill="none" stroke="#0A0A0A" stroke-width="39.13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 279.4 16 L 281.8 87.3 L 216.6 49.8 Z" fill="#0A0A0A"/>
+</svg>

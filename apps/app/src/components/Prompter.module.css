@@ -40,7 +40,8 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 0.555rem;
+    padding: 0.22222rem;
+    margin: 0.33333rem;
     color: var(--text);
     border-radius: 5px;
     height: min-content;

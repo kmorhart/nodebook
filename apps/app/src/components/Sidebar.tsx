@@ -20,6 +20,9 @@ export default function Sidebar() {
                         <Icons.Plus />
                     </button>
                 </div>
+                <div className={styles['sidebar-workspaces']}>
+                    
+                </div>
                 <div className={styles['sidebar-footer']}>
                     <button className={styles['sidebar-button']}>
                         <Icons.Settings />
