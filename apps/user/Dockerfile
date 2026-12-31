@@ -1,5 +1,5 @@
 #build stage
-FROM rust:1.98 as builder
+FROM rust:1.98 AS builder
 
 RUN cargo install sccache --locked
 

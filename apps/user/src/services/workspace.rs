@@ -1,6 +1,7 @@
 use crate::errors::AppError;
 use crate::models::db::{UserUuid, Workspace};
 use crate::models::domain::WorkspaceClaim;
+use crate::repositories::user_data::attach_workspace_to_user;
 use crate::repositories::workspaces::{create_workspace, get_workspace, update_workspace};
 use crate::util::permissions::{check_ownership};
 
@@ -15,6 +16,8 @@ impl WorkspaceService {
 
         let workspace: Workspace = create_workspace(&mut *tx, &user_uuid)
             .await?;
+
+        attach_workspace_to_user(&mut *tx, &user_uuid, &workspace.ref_uuid).await?;
 
         tx.commit().await
             .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;

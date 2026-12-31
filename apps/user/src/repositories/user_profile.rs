@@ -11,7 +11,7 @@ where
         r#"
         INSERT INTO user_profile (user_uuid, username)
         VALUES ($1, $2)
-        RETURNING user_uuid, username, first_name, last_name, bio
+        RETURNING user_uuid, username, first_name, last_name, bio, showcase
         "#,
     )
         .bind(state.uuid)
@@ -32,7 +32,7 @@ where
         UPDATE users_profile
         SET username = $2
         WHERE user_uuid = $1
-        RETURNING user_uuid, username, first_name, last_name, bio
+        RETURNING user_uuid, username, first_name, last_name, bio, showcase
         "#,
     )
         .bind(context.uuid)
@@ -50,7 +50,7 @@ where
 {
     let profile = sqlx::query_as::<_, UserProfile>(
         r#"
-        SELECT user_uuid, username, first_name, last_name, bio
+        SELECT user_uuid, username, first_name, last_name, bio, showcase
         FROM user_profile
         WHERE username = $1
         "#,
@@ -74,7 +74,7 @@ where
 {
     let profile = sqlx::query_as::<_, UserProfile>(
         r#"
-        SELECT user_uuid, username, first_name, last_name, bio
+        SELECT user_uuid, username, first_name, last_name, bio, showcase
         FROM user_profile
         WHERE user_uuid = $1
         "#,

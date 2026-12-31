@@ -26,6 +26,7 @@ pub struct UserProfile {
     pub first_name: Option<String>,
     pub last_name: Option<String>,
     pub bio: Option<String>,
+    pub showcase: Option<Vec<Uuid>>,
 }
 
 #[derive(Debug, Clone, Validate, Serialize, Deserialize, FromRow, Encode)]
@@ -34,17 +35,11 @@ pub struct UserSettings {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
-pub struct UserWorkspaces {
-    pub private: Vec<Uuid>,
-    pub public: Vec<Uuid>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
 pub struct UserData {
     pub user_uuid: UserUuid,
 
     pub settings: Json<UserSettings>,
-    pub workspaces: Json<UserWorkspaces>,
+    pub workspaces: Vec<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, Validate)]

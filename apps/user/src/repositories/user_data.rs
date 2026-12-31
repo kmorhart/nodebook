@@ -1,4 +1,5 @@
 use sqlx::types::Json;
+use uuid::Uuid;
 
 use crate::errors::AppError;
 use crate::models::db::{ UserData, UserProfile, UserSettings, UserUuid };
@@ -61,4 +62,24 @@ where
         .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
 
     Ok(settings)
+}
+
+pub async fn attach_workspace_to_user<'a, E>(executor: E, context: &UserUuid, state: &Uuid) -> Result<(), AppError>
+where
+    E: sqlx::Executor<'a, Database = sqlx::Postgres>,
+{
+    sqlx::query(
+        r#"
+        UPDATE user_data
+        SET workspaces = array_append(workspaces, $2)
+        WHERE user_uuid = $1
+        "#,
+    )
+        .bind(context)
+        .bind(state)
+        .execute(executor)
+        .await
+        .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+
+    Ok(())
 }
