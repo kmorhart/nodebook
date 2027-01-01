@@ -20,7 +20,7 @@ use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
 use crate::middleware::user_middleware;
-use crate::routes::{create_workspace_handler, get_workspace_handler, health_handler, me_handler, root, search_handler, settings_get_handler, settings_post_handler, update_workspace_handler};
+use crate::routes::{create_workspace_handler, get_workspace_handler, get_workspaces_handler, health_handler, me_handler, root, search_handler, settings_get_handler, settings_post_handler, update_workspace_handler};
 use crate::internal::{create_user_internal_handler, update_user_internal_handler};
 
 #[derive(Clone)]
@@ -54,13 +54,12 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
 
-    let frontend_origin = "http://localhost:7008"
+    let frontend_origin = env::var("PUBLIC_URL").expect("PUBLIC_URL must be set")
         .parse::<http::HeaderValue>()
         .unwrap();
 
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::exact(frontend_origin))
-        // .allow_origin(AllowOrigin::any())
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE, Method::OPTIONS])
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
         .allow_credentials(true);
@@ -69,13 +68,14 @@ async fn main() {
     let public = Router::new()
         .route("/", get(root))
         .route("/health", get(health_handler))
-        .route("/search", post(search_handler))
+        .route("/search/{username}", get(search_handler))
         .route("/me", get(me_handler))
         .route("/settings", get(settings_get_handler).post(settings_post_handler))
+        .route("/workspaces", get(get_workspaces_handler))
         .route("/workspace/new", get(create_workspace_handler))
         .route("/workspace/{uuid}", get(get_workspace_handler).post(update_workspace_handler))
-        .layer(from_fn_with_state(app_state.clone(), user_middleware))
-        .layer(cors.clone())
+        .route_layer(from_fn_with_state(app_state.clone(), user_middleware))
+        .layer(cors)
         .with_state(app_state.clone());
 
     let internal = Router::new()

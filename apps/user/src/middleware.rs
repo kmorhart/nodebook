@@ -44,15 +44,15 @@ pub async fn user_middleware(
         .error_for_status()
         .map_err(|e| (StatusCode::UNAUTHORIZED, Json(ApiResponse::err(&AppError::Unauthorized("Could not authenticate user", Some(e.to_string()))))))?;
 
-        let updated_jar = parse_cookies(jar, res.headers().get_all(SET_COOKIE)).await;
+    let updated_jar = parse_cookies(jar, res.headers().get_all(SET_COOKIE)).await;
 
-        let body = res.json::<ApiResponse<UserUuid>>()
-            .await
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not parse user UUID", Some(e.to_string()))))))?;
+    let body = res.json::<ApiResponse<UserUuid>>()
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(ApiResponse::err(&AppError::Internal("Could not parse user UUID", Some(e.to_string()))))))?;
 
-        request.extensions_mut().insert(body.data.unwrap());
+    request.extensions_mut().insert(body.data.unwrap());
 
-        let response = next.run(request).await;
+    let response = next.run(request).await;
 
-        return Ok((updated_jar, response).into_response())
-    }
+    return Ok((updated_jar, response).into_response())
+}

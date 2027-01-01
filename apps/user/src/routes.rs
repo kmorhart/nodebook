@@ -5,8 +5,8 @@ use axum_extra::extract::CookieJar;
 use uuid::Uuid;
 use crate::AppState;
 use crate::models::db::{UserSettings, UserUuid, Workspace};
-use crate::models::domain::{UserProfilePrivate, UserProfilePublic, WorkspaceClaim};
-use crate::models::dto::{ ApiResponse, GetUserRequest, ValidatedJson };
+use crate::models::domain::{UserProfilePrivate, UserProfilePublic, WorkspaceClaim, WorkspacePreview};
+use crate::models::dto::{ ApiResponse, ValidatedJson };
 use crate::services::user::UserService;
 use crate::services::workspace::WorkspaceService;
 
@@ -19,11 +19,11 @@ pub async fn health_handler() -> &'static str {
 }
 
 pub async fn search_handler(
+    Path(username): Path<String>,
     State(app_state): State<AppState>,
     jar: CookieJar,
-    ValidatedJson(payload): ValidatedJson<GetUserRequest>,
 ) -> Result<(CookieJar, (StatusCode, Json<ApiResponse<UserProfilePublic>>)), (StatusCode, Json<ApiResponse<()>>)> {
-    match UserService::get(app_state.db, &payload.username).await {
+    match UserService::get(app_state.db, &username).await {
         Ok(profile) => {
             let response: ApiResponse<UserProfilePublic> = ApiResponse::ok("User profile retrieved successfully".to_string(), profile);
 
@@ -154,6 +154,24 @@ pub async fn get_workspace_handler(
     match WorkspaceService::get(app_state.db, workspace_claim).await {
         Ok(workspace) => {
             let response: ApiResponse<Workspace> = ApiResponse::ok("Workspace retrieved successfully".to_string(), workspace);
+
+            Ok((StatusCode::OK, Json(response)))
+        }
+        Err(e) => {
+            let response = ApiResponse::err(&e);
+
+            Err((e.status(), Json(response)))
+        }
+    }
+}
+
+pub async fn get_workspaces_handler(
+    State(app_state): State<AppState>,
+    Extension(user_uuid): Extension<UserUuid>
+) -> Result<(StatusCode, Json<ApiResponse<Vec<WorkspacePreview>>>), (StatusCode, Json<ApiResponse<()>>)> {
+    match UserService::get_workspaces(app_state.db, user_uuid).await {
+        Ok(workspaces) => {
+            let response: ApiResponse<Vec<WorkspacePreview>> = ApiResponse::ok("Workspaces retrieved successfully".to_string(), workspaces);
 
             Ok((StatusCode::OK, Json(response)))
         }

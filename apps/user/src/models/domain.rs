@@ -57,3 +57,11 @@ impl From<UserProfile> for UserProfilePublic {
         }
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspacePreview {
+    pub ref_uuid: Uuid,
+    pub owner: UserUuid,
+    pub title: String,
+    pub description: Option<String>,
+}

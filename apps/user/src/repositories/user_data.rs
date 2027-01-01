@@ -83,3 +83,22 @@ where
 
     Ok(())
 }
+
+pub async fn get_user_workspaces<'a, E>(executor: E, context: &UserUuid) -> Result<Vec<Uuid>, AppError>
+where
+    E: sqlx::Executor<'a, Database = sqlx::Postgres>,
+{
+    let workspaces = sqlx::query_as::<_, (Vec<Uuid>,)>(
+        r#"
+        SELECT workspaces
+        FROM user_data
+        WHERE user_uuid = $1
+        "#,
+    )
+        .bind(context)
+        .fetch_one(executor)
+        .await
+        .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
+
+    Ok(workspaces.0)
+}
