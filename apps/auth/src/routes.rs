@@ -46,7 +46,7 @@ pub async fn register_handler(
 
             let user_api_url = env::var("USER_API_URL").expect("USER_API_URL must be set");
 
-            let res = app_state.http_client.post(&format!("{}internal/create_user", user_api_url))
+            let res = app_state.http_client.post(&format!("{}/internal/create_user", user_api_url))
                 .json(&object)
                 .send()
                 .await
