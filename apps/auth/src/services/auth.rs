@@ -90,7 +90,7 @@ impl AuthService {
             .map_err(|e| AppError::Internal("general.internal", Some(e.to_string())))?;
 
         if result.is_none() {
-            return Err(AppError::Unauthorized("auth.invalid_verification_token", None));
+            return Err(AppError::NotFound("auth.token_invalid", None));
         }
 
         let _: () = connection.del(&key).await
