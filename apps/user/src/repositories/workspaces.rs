@@ -10,7 +10,7 @@ where
         r#"
         INSERT INTO workspaces (owner)
         VALUES ($1)
-        RETURNING ref_uuid, visible, owner, title, description, owner, config, data
+        RETURNING ref_uuid, visible, owner, title, description, created_at, updated_at, owner, config, data
         "#,
     )
         .bind(context)
@@ -30,7 +30,7 @@ where
         UPDATE workspaces
         SET visible = $3, title = $4, description = $5, owner = $6, config = $7, data = $8
         WHERE ref_uuid = $1, owner = $2
-        RETURNING ref_uuid, visible, owner, title, description, config, data
+        RETURNING ref_uuid, visible, owner, title, description, created_at, updated_at, config, data
         "#,
     )
         .bind(context.ref_uuid)
@@ -54,7 +54,7 @@ where
 {
     let workspace = sqlx::query_as::<_, Workspace>(
         r#"
-        SELECT ref_uuid, visible, owner, title, description, config, data
+        SELECT ref_uuid, visible, owner, title, description, created_at, updated_at, config, data
         FROM workspaces
         WHERE ref_uuid = $1
         "#,
@@ -73,7 +73,7 @@ where
 {
     let workspaces = sqlx::query_as::<_, Workspace>(
         r#"
-        SELECT ref_uuid, visible, owner, title, description, config, data
+        SELECT ref_uuid, visible, owner, title, description, created_at, updated_at, config, data
         FROM workspaces
         WHERE ref_uuid = ANY($1)
         "#,

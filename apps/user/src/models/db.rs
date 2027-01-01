@@ -1,5 +1,6 @@
 use std::{ops::Deref};
 
+use chrono::{DateTime, Utc};
 use sqlx::{Encode, FromRow, types::Json};
 use serde::{ Serialize, Deserialize };
 use uuid::Uuid;
@@ -50,6 +51,9 @@ pub struct Workspace {
     pub title: String,
     pub description: String,
     pub owner: UserUuid,
+
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
 
     pub config: Json<serde_json::Value>,
     pub data: Json<serde_json::Value>,
