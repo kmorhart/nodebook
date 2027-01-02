@@ -80,7 +80,7 @@ async fn main() {
         .route("/refresh", post(refresh_handler))
         .route("/me", get(me_handler))
         .route("/session", get(session_handler))
-        .layer(from_fn_with_state(app_state.clone(), auth_middleware))
+        .route_layer(from_fn_with_state(app_state.clone(), auth_middleware))
         .layer(cors)
         .with_state(app_state.clone());
 
