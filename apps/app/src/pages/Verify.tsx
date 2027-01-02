@@ -8,7 +8,7 @@ export default function Verify() {
         <p>
             {success
                 ? 'Your account has been verified. You can now log in.'
-                : 'We could not verify your account. The link may have expired.'}
+                : 'Your account could not be verified. The link may have expired.'}
         </p>
     )
 }

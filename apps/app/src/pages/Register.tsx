@@ -13,8 +13,10 @@ export default function Register() {
         const credentials = Object.fromEntries(formData);
 
         const me = await mutateAsync(credentials as { email: string; username: string; password: string });
+        console.log(me);
+
         if(me) {
-            return navigate('/new');
+            return navigate('/home');
         }
     }
     

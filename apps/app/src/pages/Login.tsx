@@ -14,7 +14,7 @@ export default function Login() {
 
         const me = await mutateAsync(credentials as { identifier: string; password: string });
         if(me) {
-            return navigate('/new');
+            return navigate('/home');
         }
     }
 

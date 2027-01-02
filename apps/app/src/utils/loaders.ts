@@ -1,13 +1,18 @@
-import { logoutMutationOptions, verifyMutationOptions } from '../query/authQueries'
-import { type LoaderFunction, type LoaderFunctionArgs } from 'react-router'
+import { logoutMutationOptions, sessionQueryOptions, verifyMutationOptions } from '../query/authQueries'
+import { type LoaderFunctionArgs } from 'react-router'
+import { queryClient } from '../query/queryClient';
 
-export const logout: LoaderFunction = async () => {
+export async function logout({}: LoaderFunctionArgs) {
     try {
         await logoutMutationOptions.mutationFn()
         logoutMutationOptions.onSuccess?.()
     } catch (error) {
-        throw new Error('An error occurred while logging out. Please try again.')
+        queryClient.setQueryData(sessionQueryOptions.queryKey, null);
+        await queryClient.cancelQueries();
+        queryClient.clear();
     }
+
+    return { success: true }
 }
 
 
@@ -19,8 +24,8 @@ export async function verify({ params }: LoaderFunctionArgs) {
     }
 
     try {
-        await verifyMutationOptions.mutationFn(token)
-        return { success: true }
+        const success = await verifyMutationOptions.mutationFn(token);
+        return {success: success}
     } catch {
         return { success: false }
     }
