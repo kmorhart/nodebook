@@ -30,4 +30,6 @@ export {
     Plus,
     LogOut,
     User,
+    Circle,
+    Ellipsis
 } from 'lucide-react'

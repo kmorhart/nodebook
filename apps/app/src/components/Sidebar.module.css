@@ -59,8 +59,37 @@ nav {
 .sidebar-workspaces {
     display: flex;
     flex-direction: column;
+    align-items: left;
+}
+
+.sidebar-workspace {
+    display: flex;
+    flex-direction: row;
     align-items: center;
-    justify-content: flex-start;
+}
+
+.sidebar-workspace button {
+    margin: 0rem 0.33333rem;
+}
+
+.sidebar-workspace button * {
+    overflow: hidden;
+    transition: opacity 0.2s ease-in-out;
+    flex-shrink: 0;
+}
+
+.sidebar-workspace > :nth-child(2) {
+    margin-left: 0rem;
+    width: min-content;
+    visibility: hidden;
+}
+
+.sidebar-workspace:hover > :nth-child(2) {
+    visibility: visible;
+}
+
+.sidebar-workspace:has(> :nth-child(2):hover) > :nth-child(1) {
+    background-color: var(--ui-hover);
 }
 
 .sidebar-footer {
